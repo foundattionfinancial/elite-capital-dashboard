@@ -99,7 +99,7 @@ export default function Dashboard() {
       }).catch(()=>{});
     };
     fetchTicker();
-    const interval = setInterval(fetchTicker, 30000);
+    const interval = setInterval(fetchTicker, 10000);
     return () => clearInterval(interval);
   }, [user]);
 
@@ -192,9 +192,9 @@ export default function Dashboard() {
       </Head>
       <style>{`
         *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-        body{background:radial-gradient(120% 90% at 50% 0%, #0b1710 0%, #050b07 70%) fixed;color:#fff;font-family:'DM Sans',sans-serif;min-height:100vh}
+        body{background:radial-gradient(120% 90% at 50% 0%, #070f0a 0%, #030704 70%) fixed;color:#fff;font-family:'DM Sans',sans-serif;min-height:100vh}
         body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;z-index:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
-        .header{display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:60px;border-bottom:1px solid rgba(255,255,255,0.05);background:rgba(5,11,7,0.97);position:sticky;top:0;z-index:200}
+        .header{display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:60px;border-bottom:1px solid rgba(255,255,255,0.05);background:linear-gradient(180deg, rgba(16,31,21,0.98), rgba(11,23,16,0.98));position:sticky;top:0;z-index:200}
         .brand{display:flex;align-items:center;gap:10px}
         .brand-logo{width:34px;height:34px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
         .brand-logo img{width:100%;height:auto;display:block}
@@ -223,11 +223,19 @@ export default function Dashboard() {
         .card{background:rgba(236,252,240,.025);border:1px solid rgba(255,255,255,.05);border-radius:12px;padding:20px;margin-bottom:14px}
         .card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
         .card-title{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#fff;opacity:.7}
-        .bar-chart{display:flex;align-items:flex-end;gap:4px;height:120px}
-        .bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;cursor:pointer}
-        .bar{width:100%;background:rgba(212,175,55,.25);border-radius:3px 3px 0 0;min-height:2px;transition:background .2s}
-        .bar-wrap:hover .bar{background:rgba(227,192,92,.55)}
-        .bar-lbl{font-size:8px;color:rgba(255,255,255,.6);font-family:'DM Mono',monospace;white-space:nowrap}
+        .chart-total{font-family:'DM Mono',monospace;font-size:13px;color:#e3c05c}
+        .chart-total span{color:rgba(255,255,255,.45);font-size:11px}
+        .bar-chart{position:relative;display:flex;align-items:flex-end;gap:8px;height:172px;padding:4px 2px 0}
+        .bar-grid{position:absolute;left:0;right:0;top:22px;bottom:20px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+        .bar-grid div{height:1px;background:rgba(255,255,255,.045)}
+        .bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;cursor:pointer;position:relative;min-width:0}
+        .bar-amt{font-family:'DM Mono',monospace;font-size:10px;font-weight:700;color:#e3c05c;height:16px;line-height:16px;white-space:nowrap}
+        .bar{width:100%;max-width:34px;background:linear-gradient(180deg,#f0d478 0%,#d4af37 45%,rgba(143,114,35,.5) 100%);border-radius:6px 6px 2px 2px;box-shadow:0 0 14px rgba(212,175,55,.10);transition:filter .2s,box-shadow .2s}
+        .bar.zero{background:rgba(255,255,255,.06);box-shadow:none;border-radius:2px}
+        .bar-wrap:hover .bar{filter:brightness(1.18);box-shadow:0 0 22px rgba(212,175,55,.35)}
+        .bar-lbl{font-size:9px;color:rgba(255,255,255,.5);font-family:'DM Mono',monospace;white-space:nowrap;margin-top:6px}
+        .bar-wrap.today .bar-lbl{color:#e3c05c;font-weight:700}
+        @media(max-width:768px){.bar-chart{gap:4px}.bar-lbl{font-size:7px}.bar-amt{font-size:8px}}
         .hm-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
         .hm-nav-btn{background:none;border:none;font-size:22px;cursor:pointer;padding:0 4px;line-height:1;width:32px}
         .hm-nav-center{text-align:center}
@@ -333,9 +341,11 @@ export default function Dashboard() {
           .ticker-avatar{width:20px;height:20px}
           .card{padding:14px}
         }
-        .ticker-wrap{width:100%;background:rgba(236,252,240,0.02);border-bottom:1px solid rgba(255,255,255,0.05);overflow:hidden;height:38px;display:flex;align-items:center;position:sticky;top:60px;z-index:190;backdrop-filter:blur(20px)}
+        .ticker-wrap{width:100%;background:rgba(16,31,21,0.85);padding-left:76px;border-bottom:1px solid rgba(255,255,255,0.05);overflow:hidden;height:38px;display:flex;align-items:center;position:sticky;top:60px;z-index:190;backdrop-filter:blur(20px)}
         .ticker-track{display:flex;align-items:center;gap:0;white-space:nowrap;animation:ticker-scroll linear infinite}
         @keyframes ticker-scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+        .ticker-live{position:absolute;left:0;top:0;bottom:0;z-index:3;display:flex;align-items:center;gap:7px;padding:0 18px 0 16px;background:linear-gradient(90deg,rgba(16,31,21,1) 68%,rgba(16,31,21,0));font-family:'DM Mono',monospace;font-size:10px;font-weight:700;letter-spacing:2.5px;color:#e3c05c}
+        .live-dot{width:7px;height:7px;border-radius:50%;background:#e3c05c;animation:pulse-dot 1.6s ease-in-out infinite}
         .ticker-item{display:inline-flex;align-items:center;gap:8px;padding:0 22px;font-family:'DM Mono',monospace;font-size:11px;border-right:1px solid rgba(255,255,255,0.06);height:38px;transition:background .3s}
         .ticker-name{color:rgba(255,255,255,0.85);font-weight:500}
         .ticker-amount{font-weight:800;font-size:12px;letter-spacing:.3px;background:linear-gradient(135deg,#d4af37 0%,#e3c05c 35%,#f0d478 65%,#e3c05c 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 1px rgba(212,175,55,.35))}
@@ -397,12 +407,11 @@ export default function Dashboard() {
             <div className="stat-card"><div className="stat-label">Your Rank</div><div className="stat-value">{myRank||'—'}</div><div className="stat-sub">of {leaderboard.length} agents</div></div>
           </div>
           <div className="card">
-            <div className="card-header"><div className="card-title">Production Over Time</div></div>
-            <BarChart deals={filtered} setTooltip={setTooltip}/>
-          </div>
-          <div className="card">
             <div className="card-header"><div className="card-title">Production Heatmap</div></div>
             <MonthHeatmap dailyMap={dailyMap} setTooltip={setTooltip} allTimeTotal={allTimeTotal} activeDays={activeDays} bestDay={bestDay} currentStreak={currentStreak} bestStreak={bestStreak}/>
+          </div>
+          <div className="card">
+            <BarChart deals={filtered} setTooltip={setTooltip}/>
           </div>
           <div className="section-label">Records</div>
           <div className="records-grid">
@@ -552,10 +561,11 @@ function timeAgo(iso) {
 
 function DealTicker({ deals }) {
   const items = [...deals, ...deals];
-  const speed = Math.max(deals.length * 8, 105);
+  const speed = Math.max(deals.length * 3, 35);
   const now = Date.now();
   return (
     <div className="ticker-wrap">
+      <div className="ticker-live"><span className="live-dot"/>LIVE</div>
       <div className="ticker-track" style={{animationDuration: `${speed}s`}}>
         {items.map((deal, i) => {
           const ageMs = now - new Date(deal.posted_at).getTime();
@@ -579,30 +589,50 @@ function DealTicker({ deals }) {
 }
 
 function BarChart({ deals, setTooltip }) {
+  // Fixed 14-day window ending today (ET), empty days included —
+  // one deal renders as one proportionate gold bar, not a wall.
   const daily = {};
   deals.forEach(d => {
     const k = ymdLocal(new Date(new Date(d.posted_at).toLocaleString('en-US', { timeZone: 'America/New_York' })));
     if (!daily[k]) daily[k]={total:0,count:0};
     daily[k].total+=parseFloat(d.amount); daily[k].count++;
   });
-  const entries = Object.entries(daily).sort((a,b)=>a[0].localeCompare(b[0])).slice(-20);
-  if (!entries.length) return <div style={{color:'rgba(255,255,255,.4)',fontSize:12,textAlign:'center',padding:'30px 0'}}>No deals in this period</div>;
-  const max = entries.reduce((m,[,v])=>v.total>m?v.total:m,1);
+  const anchor = getEasternNow(); anchor.setHours(12,0,0,0);
+  const days = [];
+  for (let i=13;i>=0;i--) {
+    const d = new Date(anchor); d.setDate(d.getDate()-i);
+    const key = ymdLocal(d);
+    days.push({
+      key,
+      label: d.toLocaleDateString('en-US',{month:'short',day:'numeric'}),
+      val: daily[key]?.total||0,
+      count: daily[key]?.count||0,
+      isToday: i===0,
+    });
+  }
+  const max = Math.max(...days.map(d=>d.val), 1);
+  const windowTotal = days.reduce((s,d)=>s+d.val,0);
+  const windowDeals = days.reduce((s,d)=>s+d.count,0);
+
   return (
-    <div className="bar-chart">
-      {entries.map(([key,val])=>{
-        const dt=new Date(key+'T12:00:00');
-        const lbl=dt.toLocaleDateString('en-US',{month:'short',day:'numeric'});
-        return (
-          <div key={key} className="bar-wrap"
-            onMouseMove={e=>setTooltip({x:e.clientX,y:e.clientY,date:lbl,amount:fmt(val.total),deals:val.count})}
+    <>
+      <div className="card-header">
+        <div className="card-title">Production — Last 14 Days</div>
+        {windowTotal > 0 && <div className="chart-total">{fmt(windowTotal)} <span>· {windowDeals} deal{windowDeals!==1?'s':''}</span></div>}
+      </div>
+      <div className="bar-chart">
+        <div className="bar-grid"><div/><div/><div/><div/></div>
+        {days.map(day => (
+          <div key={day.key} className={`bar-wrap ${day.isToday?'today':''}`}
+            onMouseMove={e=>setTooltip({x:e.clientX,y:e.clientY,date:day.label,amount:day.val>0?fmt(day.val):'No sales',deals:day.count})}
             onMouseLeave={()=>setTooltip(null)}>
-            <div className="bar" style={{height:`${(val.total/max)*100}%`}}/>
-            <div className="bar-lbl">{lbl}</div>
+            <div className="bar-amt">{day.val>0?'$'+fmtCompact(day.val):''}</div>
+            <div className={`bar ${day.val===0?'zero':''}`} style={{height:day.val>0?`${Math.max((day.val/max)*100,6)}%`:'3px'}}/>
+            <div className="bar-lbl">{day.label}</div>
           </div>
-        );
-      })}
-    </div>
+        ))}
+      </div>
+    </>
   );
 }
 
