@@ -344,6 +344,7 @@ export default function Dashboard() {
         .ticker-wrap{width:100%;background:rgba(16,31,21,0.85);border-bottom:1px solid rgba(255,255,255,0.05);overflow:hidden;height:38px;display:flex;align-items:center;position:sticky;top:60px;z-index:190;backdrop-filter:blur(20px)}
         .ticker-track{display:flex;align-items:center;gap:0;white-space:nowrap;animation:ticker-scroll linear infinite}
         @keyframes ticker-scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+        .ticker-track.static{animation:none}
         .ticker-item{display:inline-flex;align-items:center;gap:8px;padding:0 22px;font-family:'DM Mono',monospace;font-size:11px;border-right:1px solid rgba(255,255,255,0.06);height:38px;transition:background .3s}
         .ticker-name{color:rgba(255,255,255,0.85);font-weight:500}
         .ticker-amount{font-weight:800;font-size:12px;letter-spacing:.3px;background:linear-gradient(135deg,#d4af37 0%,#e3c05c 35%,#f0d478 65%,#e3c05c 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 1px rgba(212,175,55,.35))}
@@ -558,12 +559,13 @@ function timeAgo(iso) {
 }
 
 function DealTicker({ deals }) {
-  const items = [...deals, ...deals];
+  const shouldScroll = deals.length >= 8;
+  const items = shouldScroll ? [...deals, ...deals] : deals;
   const speed = Math.max(deals.length * 3, 35);
   const now = Date.now();
   return (
     <div className="ticker-wrap">
-      <div className="ticker-track" style={{animationDuration: `${speed}s`}}>
+      <div className={`ticker-track${shouldScroll ? '' : ' static'}`} style={shouldScroll ? {animationDuration: `${speed}s`} : undefined}>
         {items.map((deal, i) => {
           const ageMs = now - new Date(deal.posted_at).getTime();
           const isRecent = ageMs >= 0 && ageMs < 3600 * 1000;
