@@ -341,11 +341,9 @@ export default function Dashboard() {
           .ticker-avatar{width:20px;height:20px}
           .card{padding:14px}
         }
-        .ticker-wrap{width:100%;background:rgba(16,31,21,0.85);padding-left:76px;border-bottom:1px solid rgba(255,255,255,0.05);overflow:hidden;height:38px;display:flex;align-items:center;position:sticky;top:60px;z-index:190;backdrop-filter:blur(20px)}
+        .ticker-wrap{width:100%;background:rgba(16,31,21,0.85);border-bottom:1px solid rgba(255,255,255,0.05);overflow:hidden;height:38px;display:flex;align-items:center;position:sticky;top:60px;z-index:190;backdrop-filter:blur(20px)}
         .ticker-track{display:flex;align-items:center;gap:0;white-space:nowrap;animation:ticker-scroll linear infinite}
         @keyframes ticker-scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
-        .ticker-live{position:absolute;left:0;top:0;bottom:0;z-index:3;display:flex;align-items:center;gap:7px;padding:0 18px 0 16px;background:linear-gradient(90deg,rgba(16,31,21,1) 68%,rgba(16,31,21,0));font-family:'DM Mono',monospace;font-size:10px;font-weight:700;letter-spacing:2.5px;color:#e3c05c}
-        .live-dot{width:7px;height:7px;border-radius:50%;background:#e3c05c;animation:pulse-dot 1.6s ease-in-out infinite}
         .ticker-item{display:inline-flex;align-items:center;gap:8px;padding:0 22px;font-family:'DM Mono',monospace;font-size:11px;border-right:1px solid rgba(255,255,255,0.06);height:38px;transition:background .3s}
         .ticker-name{color:rgba(255,255,255,0.85);font-weight:500}
         .ticker-amount{font-weight:800;font-size:12px;letter-spacing:.3px;background:linear-gradient(135deg,#d4af37 0%,#e3c05c 35%,#f0d478 65%,#e3c05c 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 1px rgba(212,175,55,.35))}
@@ -565,7 +563,6 @@ function DealTicker({ deals }) {
   const now = Date.now();
   return (
     <div className="ticker-wrap">
-      <div className="ticker-live"><span className="live-dot"/>LIVE</div>
       <div className="ticker-track" style={{animationDuration: `${speed}s`}}>
         {items.map((deal, i) => {
           const ageMs = now - new Date(deal.posted_at).getTime();
@@ -710,7 +707,7 @@ function MonthHeatmap({ dailyMap, setTooltip, defaultMo = 0, allTimeTotal, activ
           </div>
         );
       })}
-      {mTotal > 0 && (
+      {mTotal > 0 && allTimeTotal === undefined && (
         <div className="hm-month-stats">
           <div className="hm-month-stat">
             <div className="hm-month-stat-label">Month Total</div>
